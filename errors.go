@@ -19,8 +19,7 @@ type OperatorErrorHandler func(error) error
 // OpErrPrintHandler prints errors and continues, unless the error is
 // not of the anticipated OperationError type.
 var OpErrPrintHandler OperatorErrorHandler = func(err error) error {
-	var mbo *OperationError
-	if errors.As(err, &mbo) {
+	if mbo, ok := errors.AsType[*OperationError](err); ok {
 		// Kind   string // mbox or maildir
 		// Path   string // path to mbox or maildir
 		// Offset int    // email offset in mbox or maildir
