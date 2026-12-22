@@ -1,11 +1,8 @@
 package mbox
 
 import (
-	"errors"
 	"fmt"
 	"io"
-	"io/fs"
-	"os"
 	"sync"
 	"time"
 
@@ -19,17 +16,10 @@ type MboxWriter struct {
 	sync.Mutex
 }
 
-// NewMboxWriter wraps a proton mbox writer with some file checking
-func NewMboxWriter(path string) (*MboxWriter, error) {
-	if _, err := os.Stat(path); !errors.Is(err, fs.ErrNotExist) {
-		return nil, fmt.Errorf("file %s already exists", path)
-	}
-	f, err := os.Create(path)
-	if err != nil {
-		return nil, err
-	}
+// NewMboxWriter wraps a proton mbox writer with an id uniqueness checker.
+func NewMboxWriter(w io.Writer) (*MboxWriter, error) {
 	m := &MboxWriter{
-		Writer: protonMbox.NewWriter(f),
+		Writer: protonMbox.NewWriter(w),
 		ids:    map[string]struct{}{},
 	}
 	return m, nil

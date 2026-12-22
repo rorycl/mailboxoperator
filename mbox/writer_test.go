@@ -39,11 +39,16 @@ func TestMboxWriter(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	f := file.Name()
-	_ = file.Close()
-	_ = os.Remove(f)
 
-	m, err := NewMboxWriter(f)
+	// comment this out to check the mbox
+	t.Cleanup(func() {
+		err := os.Remove(file.Name())
+		if err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	m, err := NewMboxWriter(file)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -80,21 +85,4 @@ func TestMboxWriter(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-
-	// comment this out to check the mbox
-	_ = os.Remove(f)
-
-}
-
-func TestFailMboxWriter(t *testing.T) {
-	file, err := os.CreateTemp("", "mboxtest_*.mbox")
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, err = NewMboxWriter(file.Name())
-	if err == nil {
-		t.Fatalf("expected NewMboxWriter to fail with existing file for %s", file.Name())
-	}
-	_ = file.Close()
-	_ = os.Remove(file.Name())
 }
