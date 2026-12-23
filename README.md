@@ -1,6 +1,6 @@
 # mailboxoperator
 
-version 0.0.9 : 20 December 2026 : update modules
+version 0.0.10 : 23 December 2026 : NewMboxWriter now uses an io.Writer
 
 MailboxOperator is a golang package for reading the emails in mbox and
 maildir format mailboxes and passing each email to a func meeting the
@@ -9,8 +9,8 @@ interface `Operator` with the signature `(r io.Reader) error`.
 An example cli client that uses MailboxOperator is [mailfinder](https://github.com/rorycl/mailfinder).
 
 The package reads the provided mailboxes concurrently, and provides
-`WorkersNum` worker goroutines to run the `Operator` function. Shared
-resources used by the Operator should be safe for concurrent use.
+`WorkersNum` worker goroutines to run the `Operator` function. The
+`Operator` func itself is called non-concurrently.
 
 Error management from errors arising from normal operation (for example,
 an email header that cannot be parsed) is provided by a simple error

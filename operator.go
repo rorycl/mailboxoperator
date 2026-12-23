@@ -12,17 +12,18 @@ import (
 	"golang.org/x/sync/errgroup"
 )
 
-// Operator is an interface for reading emails from mailboxes. Shared
-// resources used by the Operator should be concurrent safe. For
-// example, saving information to a shared struct should be mutex
-// protected.
+// Operator is an interface for reading emails from mailboxes. Shared resources used by
+// the Operator should be concurrent safe. For example, saving information to a shared
+// struct should be mutex protected. Operator itself is called non-concurrently, and
+// Operate funcs implementing `Operator` can be used, for example, to progressively
+// write to a mailbox.
 type Operator interface {
 	Operate(io.Reader) error
 }
 
 var (
-	// WorkersNum is the number of concurrent workers used to process
-	// `Operator`.
+	// WorkersNum is the number of concurrent workers used to provide information to
+	// `Operator`. (Operator itself is non-concurrent.)
 	WorkersNum int = 8
 )
 
